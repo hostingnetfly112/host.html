@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>hostVers</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f7f8;
+    --card: #ffffff;
+    --border: #e2e2e8;
+    --text: #111111;
+    --muted: #666666;
+    --glow: 0 0 28px rgba(0,0,0,0.13);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.028) 1px, transparent 1px);
+    background-size: 52px 52px;
+    pointer-events: none;
+    z-index: 0;
+    animation: gridMove 22s linear infinite;
+  }
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(52px); }
+  }
+
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.14;
+    pointer-events: none;
+    z-index: 0;
+    background: #000;
+  }
+  .orb1 { width: 420px; height: 420px; top: -140px; left: -120px; animation: float1 16s ease-in-out infinite; }
+  .orb2 { width: 320px; height: 320px; bottom: -120px; right: -90px; animation: float2 19s ease-in-out infinite; }
+  @keyframes float1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(55px,35px) scale(1.05)} }
+  @keyframes float2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-40px,-50px) scale(1.08)} }
+
+  .page {
+    display: none;
+    min-height: 100vh;
+    padding: 24px 20px 110px;
+    position: relative;
+    z-index: 1;
+    animation: pageIn 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .page.active { display: block; }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(18px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+    color: #000;
+  }
+  h2 { font-size: 1rem; font-weight: 500; color: var(--muted); text-align: center; margin-bottom: 20px; }
+  p { text-align: center; color: var(--muted); line-height: 1.65; font-size: 0.95rem; margin-bottom: 14px; }
+
+  input[type="text"], input[type="password"], input[type="email"], textarea {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    margin: 12px auto;
+    padding: 14px 22px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+  }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: #111;
+    box-shadow: var(--glow);
+    transform: translateY(-1px);
+  }
+  textarea {
+    border-radius: 20px;
+    min-height: 110px;
+    resize: vertical;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    margin: 14px auto;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 999px;
+    background: #111;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.22) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: 0.55s ease;
+  }
+  .btn:hover::after { transform: translateX(120%); }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,0.18); }
+  .btn:active { transform: translateY(-1px); }
+
+  .btn.secondary {
+    background: #fff;
+    border: 1.5px solid #111;
+    color: #111;
+  }
+  .btn.secondary:hover {
+    background: #111;
+    color: #fff;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+  }
+
+  .btn.ghost {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+  }
+  .btn.ghost:hover { border-color: #111; color: #111; }
+
+  .btn.disabled, .btn:disabled {
+    background: #d4d4d8;
+    color: #888;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+  .btn.disabled::after, .btn:disabled::after { display: none; }
+
+  .btn.danger { background: #111; color: #fff; }
+
+  .monitor {
+    max-width: 340px;
+    margin: 32px auto 0;
+    background: #111;
+    border-radius: 18px;
+    padding: 18px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: #fff;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.16);
+  }
+  .monitor div { margin: 5px 0; opacity: 0; animation: typeIn 0.45s forwards; }
+  .monitor div:nth-child(1){animation-delay:0.25s}
+  .monitor div:nth-child(2){animation-delay:0.5s}
+  .monitor div:nth-child(3){animation-delay:0.75s}
+  .monitor div:nth-child(4){animation-delay:1s}
+  @keyframes typeIn { to { opacity: 1; } }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 380px;
+    height: 62px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(18px);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    display: none;
+    z-index: 100;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.09);
+    transition: all 0.3s;
+  }
+  .bottom-bar.show { display: flex; }
+  .bottom-bar button {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 999px;
+    transition: all 0.25s;
+    font-family: inherit;
+  }
+  .bottom-bar button.active { color: #000; font-weight: 600; }
+  .bottom-bar button:hover { color: #000; }
+
+  .profile-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #111;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #fff;
+    transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+    z-index: 10;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+  .profile-btn:hover { transform: scale(1.1); box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
+  .profile-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+  .premium-badge {
+    position: absolute;
+    top: 30px;
+    left: 78px;
+    background: #111;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 999px;
+    display: none;
+    letter-spacing: 0.06em;
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.06); opacity: 0.9; }
+  }
+
+  .domain-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px auto;
+    max-width: 380px;
+  }
+  .domain-item {
+    padding: 10px 16px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
+  }
+  .domain-item:hover:not(.locked) { border-color: #111; transform: translateY(-2px); }
+  .domain-item.selected {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+  }
+  .domain-item.locked { opacity: 0.32; cursor: not-allowed; }
+
+  .item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    margin: 10px auto;
+    max-width: 360px;
+    transition: all 0.25s;
+  }
+  .item-row:hover { border-color: #ccc; box-shadow: 0 6px 20px rgba(0,0,0,0.06); transform: translateY(-1px); }
+  .item-row span {
+    font-size: 0.86rem;
+    word-break: break-all;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .item-row .actions { display: flex; gap: 6px; }
+  .item-row .actions button {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .item-row .actions button:hover { border-color: #111; color: #111; }
+  .item-row .actions button.del:hover { border-color: #111; background: #111; color: #fff; }
+
+  .item-row.selectable { cursor: pointer; }
+  .item-row.selectable.selected {
+    border-color: #111;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  }
+  .item-row.locked { opacity: 0.38; cursor: not-allowed; }
+
+  .mode-switch {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 18px 0;
+  }
+  .mode-switch button {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: inherit;
+  }
+  .mode-switch button.active {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+    font-weight: 600;
+  }
+
+  .file-name {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #111;
+    margin: 8px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .pass-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 340px;
+    margin: 12px auto;
+    gap: 8px;
+  }
+  .pass-wrap input { margin: 0; flex: 1; }
+  .eye {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .eye:hover { border-color: #111; box-shadow: var(--glow); }
+  .eye svg { width: 18px; height: 18px; }
+
+  .popup-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.38);
+    backdrop-filter: blur(8px);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+  }
+  .popup-overlay.show { display: flex; animation: fadeIn 0.25s; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .popup {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    padding: 32px 28px;
+    width: 90%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 28px 64px rgba(0,0,0,0.16);
+    animation: popIn 0.35s cubic-bezier(0.16,1,0.3,1);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid #e5e5e5;
+    border-top-color: #111;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-text {
+    color: #111;
+    text-align: center;
+    margin: 12px 0;
+    font-size: 0.9rem;
+    display: none;
+    font-weight: 500;
+  }
+
+  .google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .google-btn svg { width: 18px; height: 18px; }
+
+  .link {
+    color: #111;
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .section-label {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin: 28px 0 10px;
+  }
+
+  .big-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #111;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #fff;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.13);
+  }
+  .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .copy-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { border-color: #111; color: #111; }
+
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(24px);
+    background: #111;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+    z-index: 400;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .dash-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 20px;
+    margin: 16px auto;
+    max-width: 360px;
+    transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+  }
+  .dash-card:hover {
+    box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+    transform: translateY(-3px);
+  }
+  .dash-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #000;
+  }
+  .dash-card p {
+    text-align: left;
+    font-size: 0.88rem;
+    margin-bottom: 0;
+    color: var(--muted);
+  }
+  .dash-icon {
+    width: 38px;
+    height: 38px;
+    background: #111;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .dash-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; }
+</style>
+</head>
+<body>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- INTRO -->
+  <div id="page-intro" class="page active">
+    <h1 style="margin-top:80px;">Hello, welcome to hostVers</h1>
+    <p>Let's get started</p>
+    <button class="btn" onclick="go('login')">Get Started</button>
+    <div class="monitor">
+      <div>> System online</div>
+      <div>> Free hosting ready</div>
+      <div>> Domains available</div>
+      <div>> Status: 200 OK</div>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="page-login" class="page">
+    <h1 style="margin-top:60px;">Let's enter hostVers</h1>
+    <h2>Sign in to continue</h2>
+    <input type="text" id="login-user" placeholder="Username">
+    <input type="password" id="login-pass" placeholder="Password">
+    <button class="btn" onclick="doLogin()">Access</button>
+    <button class="btn secondary google-btn" onclick="googleError()">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Login with Google
+    </button>
+    <div id="google-error" class="error-text">Error page 504</div>
+    <p style="margin-top:28px;">Don't have an account? <span class="link" onclick="go('register')">Register</span></p>
+  </div>
+
+  <!-- REGISTER -->
+  <div id="page-register" class="page">
+    <h1 style="margin-top:50px;">Let's create an account</h1>
+    <h2>Join hostVers in seconds</h2>
+    <input type="email" id="reg-email" placeholder="Email">
+    <input type="text" id="reg-user" placeholder="Username">
+    <input type="password" id="reg-pass" placeholder="Password">
+    <button class="btn" onclick="doRegister()">Create Account</button>
+    <p style="margin-top:24px;"><span class="link" onclick="go('login')">Back to Login</span></p>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page">
+    <div class="profile-btn" onclick="go('profile')" id="dash-profile">
+      <span id="profile-letter">P</span>
+    </div>
+    <div class="premium-badge" id="premium-badge">PREMIUM</div>
+
+    <h1 style="margin-top:90px;">Let's start exploring</h1>
+    <p style="max-width:340px;margin:0 auto 8px;">Hosting is a service that allows you to publish your website on the internet so everyone can access it anytime.</p>
+    <p style="color:#111;font-weight:600;margin-bottom:24px;">Click Host to start activity</p>
+
+    <div class="dash-card">
+      <div class="dash-icon">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <h3>What is Web Hosting?</h3>
+      <p>Web hosting stores your website files on a server connected to the internet. When someone visits your domain, the server delivers your pages instantly.</p>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </div>
+      <h3>Free Domain Options</h3>
+      <p>hostVers gives free access to .com, .my.id, .ac.id, .sch.id, .site, .xyz, .online, .web.id and .netfly.app. Premium unlocks more professional extensions.</p>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-icon">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <h3>Upload or Code</h3>
+      <p>Upload any .html file from your device or write the code directly inside the editor. Both methods work the same way.</p>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+      </div>
+      <h3>API Keys</h3>
+      <p>Generate free API keys for your projects. Premium plans unlock higher rate limits and advanced endpoints.</p>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <h3>Pro Tips</h3>
+      <p>Always test your HTML before hosting. Use unique hosting names. Keep your API keys private. Premium domains look more professional.</p>
+    </div>
+
+    <div class="dash-card" style="margin-bottom:40px;">
+      <div class="dash-icon">
+        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <h3>Status</h3>
+      <p>All systems operational. Free tier is active. Your data is safely stored in localStorage so it survives page reloads.</p>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="page-profile" class="page">
+    <h1 style="margin-top:40px;">Profile</h1>
+    <div class="big-avatar" id="big-profile">
+      <span id="big-letter">P</span>
+    </div>
+    <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="setAvatar(this)">
+    <button class="btn secondary" onclick="document.getElementById('avatar-input').click()">Choose Photo</button>
+    <button class="btn" onclick="applyAvatar()">Set Profile</button>
+    <div class="section-label">Your Password</div>
+    <div class="pass-wrap">
+      <input type="password" id="show-pass" readonly>
+      <div class="eye" id="eye-btn" onclick="togglePass()">
+        <svg id="eye-svg" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+    </div>
+    <button class="btn ghost" style="margin-top:32px;" onclick="go('dashboard')">Back</button>
+  </div>
+
+  <!-- HOST -->
+  <div id="page-host" class="page">
+    <h1 style="margin-top:20px;">Please select your domain</h1>
+    <div class="domain-list" id="domain-list"></div>
+    <input type="text" id="host-name" placeholder="Hosting name" oninput="checkHostReady()">
+    <div class="mode-switch">
+      <button id="btn-file" class="active" onclick="showFileMode()">File</button>
+      <button id="btn-code" onclick="showCodeMode()">Code</button>
+    </div>
+    <div id="file-mode">
+      <input type="file" id="html-file" accept=".html" style="display:none" onchange="readHtmlFile(this)">
+      <button class="btn secondary" onclick="document.getElementById('html-file').click()">Select .html File</button>
+      <div class="file-name" id="file-name"></div>
+    </div>
+    <div id="code-mode" style="display:none;">
+      <textarea id="html-code" placeholder="Paste your HTML code here..." oninput="checkHostReady()"></textarea>
+    </div>
+    <button class="btn disabled" id="host-btn" disabled onclick="doHost()">Host Website</button>
+    <div class="section-label">Your Hosted Sites</div>
+    <div id="hosted-list"></div>
+  </div>
+
+  <!-- GET API -->
+  <div id="page-api" class="page">
+    <h1 style="margin-top:20px;">Create API</h1>
+    <h2>Choose your plan</h2>
+    <div id="api-options">
+      <div class="item-row selectable selected" id="api-free" onclick="selectApi('free')">
+        <span>hostVers supermc1.2 / free</span>
+      </div>
+      <div class="item-row selectable locked" id="api-pro" onclick="selectApi('pro')">
+        <span>hostVers pro 1.2 / get started</span>
+      </div>
+      <div class="item-row selectable locked" id="api-max" onclick="selectApi('max')">
+        <span>hostVersMax / get started</span>
+      </div>
+    </div>
+    <button class="btn" id="create-api-btn" onclick="createApi()">Create API Key</button>
+    <div class="section-label">Your API Keys</div>
+    <div id="api-list"></div>
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div class="bottom-bar" id="bottom-bar">
+    <button id="nav-dashboard" onclick="navClick('dashboard')">Dashboard</button>
+    <button id="nav-host" onclick="go('host')">Host</button>
+    <button id="nav-api" onclick="go('api')">Get API</button>
+  </div>
+
+  <!-- POPUP -->
+  <div class="popup-overlay" id="popup">
+    <div class="popup" id="popup-content"></div>
+  </div>
+
+<script>
+  let user = null;
+  let isPremium = false;
+  let dashClicks = 0;
+  let selectedDomain = null;
+  let selectedApiType = 'free';
+  let fileContent = '';
+  let fileMode = true;
+  let tempAvatar = null;
+  let hostedSites = [];
+  let apiKeys = [];
+  let avatarData = null;
+
+  const domains = [
+    {ext:'.com', prem:false},
+    {ext:'.my.id', prem:false},
+    {ext:'.ac.id', prem:false},
+    {ext:'.sch.id', prem:false},
+    {ext:'.site', prem:false},
+    {ext:'.xyz', prem:false},
+    {ext:'.online', prem:false},
+    {ext:'.web.id', prem:false},
+    {ext:'.netfly.app', prem:false},
+    {ext:'.net', prem:true},
+    {ext:'.go.id', prem:true},
+    {ext:'.id', prem:true},
+    {ext:'.co.id', prem:true},
+    {ext:'.tech', prem:true},
+    {ext:'.dev', prem:true},
+    {ext:'.app', prem:true},
+    {ext:'.io', prem:true},
+    {ext:'.hostvers', prem:true}
+  ];
+
+  function save() {
+    localStorage.setItem('hostVers', JSON.stringify({
+      user, isPremium, hostedSites, apiKeys, avatarData
+    }));
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem('hostVers');
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      user = data.user || null;
+      isPremium = data.isPremium || false;
+      hostedSites = data.hostedSites || [];
+      apiKeys = data.apiKeys || [];
+      avatarData = data.avatarData || null;
+    } catch(e) {}
+  }
+
+  function go(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    const bar = document.getElementById('bottom-bar');
+    if (['dashboard','host','api','profile'].includes(page)) {
+      bar.classList.add('show');
+      document.querySelectorAll('.bottom-bar button').forEach(b => b.classList.remove('active'));
+      if (page === 'dashboard') document.getElementById('nav-dashboard').classList.add('active');
+      if (page === 'host') document.getElementById('nav-host').classList.add('active');
+      if (page === 'api') document.getElementById('nav-api').classList.add('active');
+      updatePremiumUI();
+      applyAvatarUI();
+      if (page === 'host') { renderDomains(); renderHosted(); }
+      if (page === 'api') { updateApiLocks(); renderApis(); }
+      if (page === 'profile') {
+        document.getElementById('show-pass').value = user ? user.pass : '';
+        document.getElementById('show-pass').type = 'password';
+        document.getElementById('eye-svg').innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+      }
+    } else {
+      bar.classList.remove('show');
+    }
+  }
+
+  function navClick(page) {
+    if (page === 'dashboard') {
+      dashClicks++;
+      if (dashClicks >= 5 && !isPremium) {
+        isPremium = true;
+        save();
+        showPopup(`<p style="font-weight:600;margin-bottom:8px;">You are now Premium!</p>
+          <p style="color:var(--muted);font-size:0.9rem;margin-bottom:20px;">Unlocked premium domains & Pro/Max APIs</p>
+          <button class="btn" onclick="closePopup()">Continue</button>`);
+        updatePremiumUI();
+      }
+    }
+    go(page);
+  }
+
+  function doRegister() {
+    const email = document.getElementById('reg-email').value.trim();
+    const username = document.getElementById('reg-user').value.trim();
+    const pass = document.getElementById('reg-pass').value.trim();
+    if (!email || !username || !pass) {
+      showPopup(`<p>Please fill all fields</p><button class="btn" onclick="closePopup()" style="margin-top:16px;">OK</button>`);
+      return;
+    }
+    user = { email, username, pass };
+    save();
+    showPopup(`<p style="font-weight:600;">Successfully logged in</p>
+      <button class="btn" onclick="afterRegister()" style="margin-top:20px;">OK</button>`);
+  }
+
+  function afterRegister() {
+    closePopup();
+    const letter = user.username[0].toUpperCase();
+    document.getElementById('profile-letter').textContent = letter;
+    document.getElementById('big-letter').textContent = letter;
+    go('dashboard');
+  }
+
+  function doLogin() {
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value.trim();
+    if (user && user.username === u && user.pass === p) {
+      go('dashboard');
+    } else {
+      showPopup(`<p>Invalid username or password</p><button class="btn" onclick="closePopup()" style="margin-top:16px;">OK</button>`);
+    }
+  }
+
+  function googleError() {
+    document.getElementById('google-error').style.display = 'block';
+  }
+
+  function setAvatar(input) {
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => { tempAvatar = e.target.result; };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  function applyAvatar() {
+    if (!tempAvatar) {
+      showPopup(`<p>Please choose a photo first</p><button class="btn" onclick="closePopup()" style="margin-top:16px;">OK</button>`);
+      return;
+    }
+    avatarData = tempAvatar;
+    save();
+    applyAvatarUI();
+    showToast('Profile updated');
+  }
+
+  function applyAvatarUI() {
+    if (!avatarData) {
+      const letter = user ? user.username[0].toUpperCase() : 'P';
+      document.getElementById('dash-profile').innerHTML = `<span id="profile-letter">${letter}</span>`;
+      document.getElementById('big-profile').innerHTML = `<span id="big-letter">${letter}</span>`;
+      return;
+    }
+    ['dash-profile','big-profile'].forEach(id => {
+      const el = document.getElementById(id);
+      el.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = avatarData;
+      el.appendChild(img);
+    });
+  }
+
+  function togglePass() {
+    const inp = document.getElementById('show-pass');
+    const svg = document.getElementById('eye-svg');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      svg.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    } else {
+      inp.type = 'password';
+      svg.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+  }
+
+  function renderDomains() {
+    const list = document.getElementById('domain-list');
+    list.innerHTML = '';
+    domains.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'domain-item' + (d.prem && !isPremium ? ' locked' : '') + (selectedDomain === d.ext ? ' selected' : '');
+      el.textContent = d.ext;
+      el.onclick = () => {
+        if (d.prem && !isPremium) return;
+        selectedDomain = d.ext;
+        renderDomains();
+        checkHostReady();
+      };
+      list.appendChild(el);
+    });
+  }
+
+  function showFileMode() {
+    fileMode = true;
+    document.getElementById('file-mode').style.display = 'block';
+    document.getElementById('code-mode').style.display = 'none';
+    document.getElementById('btn-file').classList.add('active');
+    document.getElementById('btn-code').classList.remove('active');
+    checkHostReady();
+  }
+
+  function showCodeMode() {
+    fileMode = false;
+    document.getElementById('file-mode').style.display = 'none';
+    document.getElementById('code-mode').style.display = 'block';
+    document.getElementById('btn-file').classList.remove('active');
+    document.getElementById('btn-code').classList.add('active');
+    checkHostReady();
+  }
+
+  function readHtmlFile(input) {
+    if (!input.files || !input.files[0]) return;
+    const f = input.files[0];
+    if (!f.name.toLowerCase().endsWith('.html')) {
+      showPopup(`<p>Only .html files allowed</p><button class="btn" onclick="closePopup()" style="margin-top:16px;">OK</button>`);
+      input.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      fileContent = e.target.result;
+      document.getElementById('file-name').textContent = f.name;
+      checkHostReady();
+    };
+    reader.readAsText(f);
+  }
+
+  function checkHostReady() {
+    const name = document.getElementById('host-name').value.trim();
+    const code = document.getElementById('html-code').value.trim();
+    const ready = name && selectedDomain && ((fileMode && fileContent) || (!fileMode && code));
+    const btn = document.getElementById('host-btn');
+    if (ready) {
+      btn.classList.remove('disabled');
+      btn.disabled = false;
+    } else {
+      btn.classList.add('disabled');
+      btn.disabled = true;
+    }
+  }
+
+  function doHost() {
+    const name = document.getElementById('host-name').value.trim();
+    showPopup(`<div class="spinner"></div><p style="font-weight:500;">Deploying to cloud...</p>`);
+    setTimeout(() => {
+      hostedSites.push({ name: name + selectedDomain, id: Date.now() });
+      save();
+      renderHosted();
+      document.getElementById('host-name').value = '';
+      document.getElementById('html-code').value = '';
+      document.getElementById('file-name').textContent = '';
+      fileContent = '';
+      selectedDomain = null;
+      renderDomains();
+      checkHostReady();
+      showPopup(`<p style="font-weight:600;">Successfully hosted!</p>
+        <button class="btn" onclick="closePopup()" style="margin-top:20px;">OK</button>`);
+    }, 6000);
+  }
+
+  function renderHosted() {
+    const list = document.getElementById('hosted-list');
+    list.innerHTML = '';
+    if (hostedSites.length === 0) {
+      list.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">No sites hosted yet</p>';
+      return;
+    }
+    hostedSites.forEach((s, i) => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `<span>${s.name}</span>
+        <div class="actions">
+          <button onclick="editSite()">Edit</button>
+          <button class="del" onclick="deleteSite(${i})">Delete</button>
+        </div>`;
+      list.appendChild(row);
+    });
+  }
+
+  function editSite() {
+    showPopup(`<p style="font-weight:500;">Error source 111-111-140</p>
+      <button class="btn" onclick="closePopup()" style="margin-top:16px;">OK</button>`);
+  }
+
+  function deleteSite(i) {
+    showPopup(`<p style="font-weight:500;margin-bottom:8px;">Are you sure?</p>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:20px;">This action cannot be undone</p>
+      <button class="btn danger" onclick="confirmDelete(${i})">Yes, Delete</button>
+      <button class="btn ghost" onclick="closePopup()" style="margin-top:8px;">Cancel</button>`);
+  }
+
+  function confirmDelete(i) {
+    hostedSites.splice(i, 1);
+    save();
+    renderHosted();
+    closePopup();
+    showToast('Site deleted');
+  }
+
+  function selectApi(type) {
+    if ((type === 'pro' || type === 'max') && !isPremium) return;
+    selectedApiType = type;
+    document.querySelectorAll('#api-options .item-row').forEach(el => el.classList.remove('selected'));
+    document.getElementById('api-' + type).classList.add('selected');
+  }
+
+  function updateApiLocks() {
+    const pro = document.getElementById('api-pro');
+    const max = document.getElementById('api-max');
+    if (isPremium) {
+      pro.classList.remove('locked');
+      max.classList.remove('locked');
+    } else {
+      pro.classList.add('locked');
+      max.classList.add('locked');
+    }
+  }
+
+  function createApi() {
+    if ((selectedApiType === 'pro' || selectedApiType === 'max') && !isPremium) {
+      showPopup(`<p>Premium required</p><button class="btn" onclick="closePopup()" style="margin-top:16px;">OK</button>`);
+      return;
+    }
+    const r = () => Math.floor(Math.random() * 9000 + 1000);
+    let key = '';
+    if (selectedApiType === 'free') key = `HSV-${r()}-HSVMC`;
+    else if (selectedApiType === 'pro') key = `HSP-${r()}-HSP`;
+    else key = `HSM-${r()}-HJM`;
+    apiKeys.push({ key, id: Date.now() });
+    save();
+    renderApis();
+    showToast('API key created');
+  }
+
+  function renderApis() {
+    const list = document.getElementById('api-list');
+    list.innerHTML = '';
+    if (apiKeys.length === 0) {
+      list.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">No API keys yet</p>';
+      return;
+    }
+    apiKeys.forEach((a, i) => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `<span>${a.key}</span>
+        <div class="actions">
+          <button class="copy-btn" onclick="copyKey('${a.key}')">Copy</button>
+          <button class="del" onclick="deleteApi(${i})">Delete</button>
+        </div>`;
+      list.appendChild(row);
+    });
+  }
+
+  function copyKey(key) {
+    navigator.clipboard.writeText(key).then(() => showToast('Copied'));
+  }
+
+  function deleteApi(i) {
+    apiKeys.splice(i, 1);
+    save();
+    renderApis();
+    showToast('API key deleted');
+  }
+
+  function updatePremiumUI() {
+    document.getElementById('premium-badge').style.display = isPremium ? 'block' : 'none';
+  }
+
+  function showPopup(html) {
+    document.getElementById('popup-content').innerHTML = html;
+    document.getElementById('popup').classList.add('show');
+  }
+  function closePopup() {
+    document.getElementById('popup').classList.remove('show');
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  load();
+  renderDomains();
+  showFileMode();
+  applyAvatarUI();
+</script>
+</body>
+</html>
